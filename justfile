@@ -20,3 +20,7 @@ switch engine version:
 
 package engine profile="generic" ref="latest":
     make package ENGINE="$1" PROFILE="$2" REF="$3"
+
+# Sube un archivo generado por just package a GitHub Packages
+publish archive:
+    python3 scripts/build/inference_unix.py publish "$1"

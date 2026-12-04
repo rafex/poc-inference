@@ -38,23 +38,28 @@ base="${INFERENCE_PREFIX:-$HOME/.local/share/poc-inference}"
 
 El prefijo predeterminado es `~/.local/share/poc-inference`. Define `INFERENCE_PREFIX=/opt/poc-inference` si tu usuario tiene permisos de escritura en ese directorio. Consulta los [detalles del gestor](docs/build/inference_unix.md).
 
-## Binarios de GitHub Releases
+## Paquetes compilados en cada máquina
 
-El workflow **Binarios por hardware** ejecuta `just package`, que delega en
-`make package`. Un tag `v*` publica ambos motores con sus archivos
-`tar.gz` y `SHA256SUMS` cuando termina toda la matriz. Las ejecuciones
-manuales y de pull requests dejan los paquetes en los artefactos del workflow.
-
-Cada archivo identifica el motor, perfil, sistema y arquitectura. Descarga
-el paquete que corresponda a tu equipo, verifica su suma y extrae el
-archivo. Dentro encontrarás los ejecutables en `bin/`, el manifiesto y,
-para llama2.c, el tokenizer en `share/`. Los paquetes Linux requieren
-una distribución con bibliotecas compatibles con Ubuntu 24.04 y las
-dependencias del perfil, como OpenBLAS o Vulkan. Los perfiles de Raspberry
-Pi se compilan para sistemas de 64 bits.
+Ejecuta el build en la máquina física con su perfil. `just package` delega
+en `make package` y guarda el archivo en `dist/`. El paquete incluye los
+binarios y el manifiesto con la revisión upstream y el perfil.
 
 ```sh
+just package llama.cpp lenovo/20frs09m1g
 just package llama2.c lenovo/20frs09m1g
 ```
 
-Los paquetes locales quedan en `dist/`.
+Para publicar, instala ORAS e inicia sesión en GHCR con un token clásico de
+GitHub que tenga `write:packages`. ORAS solicita el token de forma interactiva.
+
+```sh
+oras login ghcr.io -u rafex
+just publish dist/NOMBRE_DEL_ARCHIVO.tar.gz
+```
+
+El comando imprime la referencia OCI para descargar ese archivo con
+`oras pull REFERENCIA`. La etiqueta contiene el SHA-256 del archivo. El
+nombre del archivo identifica el motor, perfil, sistema y arquitectura.
+Usa el paquete en equipos compatibles con el perfil y las bibliotecas
+del sistema donde se compiló. GHCR crea los paquetes nuevos como privados
+por defecto.
