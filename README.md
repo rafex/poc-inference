@@ -37,3 +37,24 @@ base="${INFERENCE_PREFIX:-$HOME/.local/share/poc-inference}"
 `llama2-runq` requiere un checkpoint cuantizado en el formato de llama2.c. Los modelos se descargan y guardan por separado siguiendo las instrucciones del motor. [llama.cpp](https://github.com/ggml-org/llama.cpp) · [llama2.c](https://github.com/karpathy/llama2.c)
 
 El prefijo predeterminado es `~/.local/share/poc-inference`. Define `INFERENCE_PREFIX=/opt/poc-inference` si tu usuario tiene permisos de escritura en ese directorio. Consulta los [detalles del gestor](docs/build/inference_unix.md).
+
+## Binarios de GitHub Releases
+
+El workflow **Binarios por hardware** ejecuta `just package`, que delega en
+`make package`. Un tag `v*` publica ambos motores con sus archivos
+`tar.gz` y `SHA256SUMS` cuando termina toda la matriz. Las ejecuciones
+manuales y de pull requests dejan los paquetes en los artefactos del workflow.
+
+Cada archivo identifica el motor, perfil, sistema y arquitectura. Descarga
+el paquete que corresponda a tu equipo, verifica su suma y extrae el
+archivo. Dentro encontrarás los ejecutables en `bin/`, el manifiesto y,
+para llama2.c, el tokenizer en `share/`. Los paquetes Linux requieren
+una distribución con bibliotecas compatibles con Ubuntu 24.04 y las
+dependencias del perfil, como OpenBLAS o Vulkan. Los perfiles de Raspberry
+Pi se compilan para sistemas de 64 bits.
+
+```sh
+just package llama2.c lenovo/20frs09m1g
+```
+
+Los paquetes locales quedan en `dist/`.

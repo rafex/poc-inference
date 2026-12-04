@@ -31,7 +31,7 @@ fp16 = true
 # =============================================================================
 
 [compiler]
-march = "apple-m1"
+mcpu  = "apple-m1"
 mtune = "apple-m1"
 
 # Optimización base para Apple Silicon.
@@ -45,4 +45,4 @@ cflags = "-O3 -mcpu=apple-m1 -ffast-math"
 # =============================================================================
 
 [cmake.flags]
-GGML_NATIVE = "ON"
+GGML_NATIVE = "OFF"

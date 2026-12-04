@@ -17,3 +17,6 @@ versions engine:
 
 switch engine version:
     python3 scripts/build/inference_unix.py switch "$1" "$2"
+
+package engine profile="generic" ref="latest":
+    make package ENGINE="$1" PROFILE="$2" REF="$3"

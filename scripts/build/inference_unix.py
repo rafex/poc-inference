@@ -10,6 +10,7 @@ import platform
 import shlex
 import shutil
 import subprocess
+import tarfile
 import tempfile
 import urllib.request
 
@@ -67,6 +68,7 @@ def build(engine, name, requested_ref):
         "platform": platform.system().lower(), "arch": platform.machine(),
         "compiler": run(*compiler, "--version"),
         "configuration": options,
+        "package_layout": 1,
     }
     digest = hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()[:12]
     version = f"{revision[:12]}-{platform.system().lower()}-{platform.machine()}-{digest}"
@@ -93,7 +95,7 @@ def build(engine, name, requested_ref):
             flags.setdefault("LLAMA_BUILD_EXAMPLES", "OFF")
             flags.setdefault("BUILD_SHARED_LIBS", "OFF")
             cpu = options.get("compiler", {})
-            cpu_flags = [f"-{key}={cpu[key]}" for key in ("march", "mtune") if cpu.get(key)]
+            cpu_flags = [f"-{key}={cpu[key]}" for key in ("march", "mcpu", "mtune") if cpu.get(key)]
             if cpu_flags:
                 flags.setdefault("CMAKE_C_FLAGS", " ".join(cpu_flags))
                 flags.setdefault("CMAKE_CXX_FLAGS", " ".join(cpu_flags))
@@ -116,11 +118,12 @@ def build(engine, name, requested_ref):
             tokenizer.parent.mkdir()
             shutil.copy2(checkout / "tokenizer.bin", tokenizer)
             cpu = options.get("compiler", {})
-            flags = ["-O3", *[f"-{key}={cpu[key]}" for key in ("march", "mtune") if cpu.get(key)],
+            flags = ["-O3", *[f"-{key}={cpu[key]}" for key in ("march", "mcpu", "mtune") if cpu.get(key)],
                      *options.get("llama2c", {}).get("cflags", [])]
             for source_name, binary in (("run", "llama2-run"), ("runq", "llama2-runq")):
                 subprocess.run([*compiler, *flags, str(checkout / f"{source_name}.c"),
                                 "-o", str(bin_dir / binary), "-lm"], check=True)
+        shutil.copy2(checkout / "LICENSE", stage / "LICENSE.upstream")
         (stage / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
         stage.rename(destination)
     return destination
@@ -139,7 +142,7 @@ def activate(base, version):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("compile", "install", "versions", "switch"))
+    parser.add_argument("action", choices=("compile", "package", "install", "versions", "switch"))
     parser.add_argument("engine", choices=REPOS)
     parser.add_argument("profile_or_version", nargs="?", default="generic")
     parser.add_argument("ref", nargs="?", default="latest")
@@ -157,6 +160,15 @@ def main():
         artifact = build(args.engine, args.profile_or_version, args.ref)
         if args.action == "compile":
             print(artifact)
+            return
+        if args.action == "package":
+            output = ROOT / "dist"
+            output.mkdir(exist_ok=True)
+            profile = args.profile_or_version.replace("/", "-")
+            path = output / f"{args.engine}-{profile}-{artifact.name}.tar.gz"
+            with tarfile.open(path, "w:gz") as archive:
+                archive.add(artifact, arcname=path.name.removesuffix(".tar.gz"))
+            print(path)
             return
         versions.mkdir(parents=True, exist_ok=True)
         destination = versions / artifact.name
