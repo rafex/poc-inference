@@ -140,13 +140,36 @@ def activate(base, version):
         link.replace(base / "current")
 
 
+def publish(path):
+    path = Path(path).resolve()
+    if not path.is_file() or not path.name.endswith(".tar.gz"):
+        raise ValueError("Indica el archivo .tar.gz generado por just package")
+    with path.open("rb") as stream:
+        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    repository = "ghcr.io/rafex/poc-inference"
+    reference = f"{repository}:sha256-{digest}"
+    subprocess.run([
+        "oras", "push", reference,
+        "--artifact-type", "application/vnd.rafex.inference.package.v1",
+        "--annotation", "org.opencontainers.image.source=https://github.com/rafex/poc-inference",
+        "--annotation", f"org.opencontainers.image.title={path.name}",
+        f"{path.name}:application/gzip",
+    ], cwd=path.parent, check=True)
+    print(reference)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("compile", "package", "install", "versions", "switch"))
-    parser.add_argument("engine", choices=REPOS)
+    parser.add_argument("engine", metavar="MOTOR_O_ARCHIVO")
     parser.add_argument("profile_or_version", nargs="?", default="generic")
     parser.add_argument("ref", nargs="?", default="latest")
     args = parser.parse_args()
+    if args.action == "publish":
+        publish(args.engine)
+        return
+    if args.engine not in REPOS:
+        parser.error("Motor inválido. Usa llama.cpp o llama2.c")
     base = PREFIX / args.engine
     versions = base / "versions"
     if args.action == "versions":
