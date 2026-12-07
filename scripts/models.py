@@ -83,7 +83,8 @@ def download(engine: str, model_id: str) -> None:
         raise
     print(f"Descargado: {dest}")
     if engine == "llama2.c":
-        print("Ejecuta con: llama2-run " + str(dest) + ' -z "$INFERENCE_PREFIX/llama2.c/current/share/tokenizer.bin" -i "Hola"')
+        tokenizer = PREFIX / "llama2.c/current/share/tokenizer.bin"
+        print(f'Ejecuta con: llama2-run "{dest}" -z "{tokenizer}" -i "Once upon a time"')
     else:
         print("Ejecuta con: llama-cli -m " + str(dest) + ' -p "Hola"')
 

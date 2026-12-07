@@ -24,6 +24,7 @@ just models-smart llama.cpp
 just model-download llama.cpp qwen2.5-0.5b-q4
 just models llama2.c
 just model-download llama2.c tiny-stories-15m
+llama2-run "$HOME/.local/share/poc-inference/models/llama2.c/stories15M.bin" -z "$HOME/.local/share/poc-inference/llama2.c/current/share/tokenizer.bin" -i "Once upon a time"
 ```
 
 ## Opciones
@@ -50,6 +51,7 @@ just models-smart llama.cpp
 just model-download llama.cpp qwen2.5-0.5b-q4
 INFERENCE_MODELS_DIR="$HOME/models" just model-download llama2.c tiny-stories-15m
 llama-cli -m "$HOME/.local/share/poc-inference/models/llama.cpp/qwen2.5-0.5b-instruct-q4_k_m.gguf" -p "Hola"
+llama2-run "$HOME/.local/share/poc-inference/models/llama2.c/stories15M.bin" -z "$HOME/.local/share/poc-inference/llama2.c/current/share/tokenizer.bin" -i "Once upon a time"
 ```
 
 ## Fallos conocidos
