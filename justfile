@@ -50,3 +50,7 @@ openvino-devices:
 # Ejecuta un GGUF con OpenVINO GenAI sobre CPU
 openvino-run model prompt *args:
     python3 scripts/openvino_backend.py run "{{model}}" --prompt "{{prompt}}" {{args}}
+
+# Compara llama.cpp y OpenVINO sobre el mismo GGUF; llama2.c queda como métrica separada
+benchmark model *args:
+    python3 scripts/benchmark.py "{{model}}" {{args}}
