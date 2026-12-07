@@ -16,6 +16,8 @@ just versions llama.cpp
 just versions llama2.c
 just post-install llama.cpp
 just models-smart llama.cpp
+just openvino-install
+just openvino-devices
 ```
 
 `just compile MOTOR PERFIL REF` compila sin activar una versión. `just install MOTOR PERFIL REF` compila y activa. El perfil predeterminado es `generic`. Elige un perfil específico solo en hardware compatible.
@@ -29,6 +31,8 @@ just switch llama.cpp ID_DE_VERSION
 `REF` acepta un tag, rama o commit disponible en upstream. Por defecto, llama.cpp usa la última release de GitHub y llama2.c usa el HEAD de su rama predeterminada. Cada instalación registra el commit, plataforma, perfil y configuración en `manifest.json`.
 
 `just post-install MOTOR PERFIL` revisa las dependencias declaradas por el perfil y crea enlaces de usuario en `~/.local/bin` para la versión activa. No instala paquetes del sistema: muestra los comandos faltantes y los paquetes sugeridos. `just models-smart MOTOR` clasifica el catálogo según RAM total; `just model-download MOTOR ID` descarga un modelo y pide confirmación si su requisito estimado supera la RAM del equipo. Los modelos se guardan fuera de los binarios en `INFERENCE_MODELS_DIR` o `~/.local/share/poc-inference/models`. Consulta [post-instalación](docs/post_install.md) y [gestión de modelos](docs/models.md).
+
+Para comparar el mismo archivo GGUF mediante OpenVINO GenAI en CPU, ejecuta `just openvino-install` y luego `just openvino-run RUTA_AL_GGUF "prompt"`. OpenVINO queda en un entorno virtual separado bajo el prefijo de `poc-inference`.
 
 ## Ejecutar inferencia
 

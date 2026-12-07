@@ -38,3 +38,15 @@ models-smart engine="llama.cpp":
 
 model-download engine id:
     python3 scripts/models.py download "$1" "$2"
+
+# Instala OpenVINO GenAI en un entorno virtual aislado
+openvino-install:
+    python3 scripts/openvino_backend.py install
+
+# Muestra dispositivos OpenVINO disponibles
+openvino-devices:
+    python3 scripts/openvino_backend.py devices
+
+# Ejecuta un GGUF con OpenVINO GenAI sobre CPU
+openvino-run model prompt *args:
+    python3 scripts/openvino_backend.py run "{{model}}" --prompt "{{prompt}}" {{args}}
