@@ -24,3 +24,17 @@ package engine profile="generic" ref="latest":
 # Sube un archivo generado por just package a GitHub Packages
 publish archive:
     python3 scripts/build/inference_unix.py publish "$1"
+
+# Revisa dependencias del perfil y prepara comandos en ~/.local/bin
+post-install engine profile="generic":
+    python3 scripts/post_install.py "$1" "$2"
+
+# Lista modelos y recomienda según la RAM disponible
+models engine="llama.cpp":
+    python3 scripts/models.py list "$1"
+
+models-smart engine="llama.cpp":
+    python3 scripts/models.py recommend "$1"
+
+model-download engine id:
+    python3 scripts/models.py download "$1" "$2"

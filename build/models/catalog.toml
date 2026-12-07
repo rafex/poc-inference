@@ -1,0 +1,50 @@
+# Curatedos para demos locales. RAM mínima estimada incluye runtime y contexto corto.
+[[models]]
+id = "qwen2.5-0.5b-q4"
+engine = "llama.cpp"
+name = "Qwen 2.5 0.5B Instruct Q4_K_M"
+repo = "Qwen/Qwen2.5-0.5B-Instruct-GGUF"
+file = "qwen2.5-0.5b-instruct-q4_k_m.gguf"
+ram_gb = 2
+size_gb = 0.4
+url = "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf"
+
+[[models]]
+id = "qwen2.5-1.5b-q4"
+engine = "llama.cpp"
+name = "Qwen 2.5 1.5B Instruct Q4_K_M"
+repo = "Qwen/Qwen2.5-1.5B-Instruct-GGUF"
+file = "qwen2.5-1.5b-instruct-q4_k_m.gguf"
+ram_gb = 3
+size_gb = 1.1
+url = "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf"
+
+[[models]]
+id = "tiny-stories-15m"
+engine = "llama2.c"
+name = "TinyStories 15M"
+repo = "karpathy/tinyllamas"
+file = "stories15M.bin"
+ram_gb = 1
+size_gb = 0.03
+url = "https://huggingface.co/karpathy/tinyllamas/resolve/main/stories15M.bin"
+
+[[models]]
+id = "tiny-stories-42m"
+engine = "llama2.c"
+name = "TinyStories 42M"
+repo = "karpathy/tinyllamas"
+file = "stories42M.bin"
+ram_gb = 2
+size_gb = 0.08
+url = "https://huggingface.co/karpathy/tinyllamas/resolve/main/stories42M.bin"
+
+[[models]]
+id = "tiny-stories-110m"
+engine = "llama2.c"
+name = "TinyStories 110M"
+repo = "karpathy/tinyllamas"
+file = "stories110M.bin"
+ram_gb = 4
+size_gb = 0.44
+url = "https://huggingface.co/karpathy/tinyllamas/resolve/main/stories110M.bin"
